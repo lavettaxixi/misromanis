@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misro Manis</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* === PENGATURAN DASAR === */
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0; padding: 0;
+            background: #020617;
+            background-image: radial-gradient(circle at top right, #1e293b, transparent),
+                              radial-gradient(circle at bottom left, #0f172a, transparent);
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* === NAVIGASI === */
+        nav {
+            position: fixed; top: 0; width: 100%;
+            background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(15px);
+            padding: 20px 0; text-align: center; z-index: 100;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+        nav a {
+            color: #cbd5e1; text-decoration: none; margin: 0 15px;
+            font-weight: 500; font-size: 0.95rem; text-transform: uppercase;
+            letter-spacing: 1px; transition: 0.3s;
+        }
+        nav a:hover { color: #fbbf24; text-shadow: 0 0 10px rgba(251, 191, 36, 0.5); }
+
+        /* === HEADER / BERANDA === */
+        header {
+            text-align: center; padding: 180px 20px 100px;
+            position: relative;
+        }
+        header h1 {
+            font-family: 'Playfair Display', serif; font-size: 4.5rem;
+            color: #fbbf24; margin: 0; letter-spacing: 2px;
+            animation: floating 3s ease-in-out infinite; /* Animasi unik naik-turun */
+        }
+        header p {
+            font-size: 1.2rem; color: #94a3b8; font-style: italic;
+            max-width: 600px; margin: 20px auto 0;
+            animation: fadeIn 2s ease;
+        }
+
+        /* === CONTAINER UTAMA === */
+        .container { max-width: 1100px; margin: 0 auto; padding: 80px 20px; }
+        .section-title {
+            font-family: 'Playfair Display', serif; text-align: center;
+            font-size: 3rem; margin-bottom: 60px; color: #f8fafc;
+        }
+        .section-title span { color: #fbbf24; font-style: italic; }
+
+        /* === ANIMASI SCROLL REVEAL (JS) === */
+        .reveal {
+            opacity: 0;
+            transform: translateY(60px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* === 1. PROFIL TEMAN === */
+        .grid-teman {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px;
+        }
+        .card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01));
+            backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px; padding: 40px 20px; text-align: center;
+            transition: 0.5s; position: relative; overflow: hidden;
+        }
+        .card:hover {
+            transform: translateY(-15px); border-color: rgba(251, 191, 36, 0.5);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6), inset 0 0 20px rgba(251,191,36,0.05);
+        }
+        .card img {
+            width: 130px; height: 130px; border-radius: 50%; object-fit: cover;
+            border: 3px solid transparent; margin-bottom: 15px; transition: 0.5s;
+            background-image: linear-gradient(#020617, #020617), linear-gradient(135deg, #fbbf24, #d97706);
+            background-origin: border-box; background-clip: content-box, border-box; padding: 4px;
+        }
+        .card:hover img { transform: scale(1.1) rotate(5deg); }
+        .card h3 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin: 10px 0 5px; }
+        .card .role { color: #fbbf24; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; }
+        .card p { color: #94a3b8; font-size: 0.95rem; font-style: italic; line-height: 1.6; }
+
+        /* === 2. GALERI FOTO (LEBIH BANYAK & ANIMASI HOVER) === */
+        .grid-galeri {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .galeri-item {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            cursor: pointer;
+            height: 250px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+        .galeri-item img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: all 0.6s ease;
+        }
+        .galeri-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to top, rgba(2,6,23,0.9), transparent);
+            display: flex; flex-direction: column; justify-content: flex-end;
+            padding: 20px; box-sizing: border-box;
+            opacity: 0; transition: all 0.4s ease;
+        }
+        .galeri-overlay p {
+            color: white; margin: 0; font-size: 1.1rem;
+            transform: translateY(20px); transition: all 0.4s ease;
+            font-family: 'Playfair Display', serif;
+        }
+        
+        /* Animasi saat foto disorot mouse */
+        .galeri-item:hover img {
+            transform: scale(1.15);
+            filter: brightness(0.6) blur(2px);
+        }
+        .galeri-item:hover .galeri-overlay { opacity: 1; }
+        .galeri-item:hover .galeri-overlay p { transform: translateY(0); }
+
+        /* Popup Lightbox Galeri */
+        .modal {
+            display: none; position: fixed; z-index: 999; padding-top: 50px;
+            left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.95); backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            margin: auto; display: block; max-width: 90%; max-height: 85vh;
+            border-radius: 10px; animation: zoomIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 0 50px rgba(251,191,36,0.2);
+        }
+        .close {
+            position: absolute; top: 20px; right: 40px; color: #fbbf24;
+            font-size: 50px; font-weight: bold; cursor: pointer; transition: 0.3s;
+        }
+        .close:hover { color: #fff; transform: rotate(90deg); }
+
+        /* === 3. BUKU TAMU === */
+        .buku-tamu-container {
+            background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 20px; padding: 50px; max-width: 650px; margin: 0 auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        .form-group { margin-bottom: 25px; }
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 18px; background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.1); color: white;
+            border-radius: 12px; font-family: 'Poppins', sans-serif; box-sizing: border-box;
+            transition: 0.3s;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none; border-color: #fbbf24; background: rgba(0,0,0,0.6);
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.2);
+        }
+        button {
+            background: linear-gradient(135deg, #fbbf24, #d97706);
+            color: #020617; border: none; padding: 18px 30px;
+            font-size: 1.1rem; font-weight: 600; border-radius: 12px;
+            cursor: pointer; transition: 0.3s; width: 100%; text-transform: uppercase; letter-spacing: 1px;
+        }
+        button:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(217, 119, 6, 0.4); }
+        
+        #daftarPesan { margin-top: 50px; }
+        .pesan-item {
+            background: rgba(255,255,255,0.03); padding: 20px;
+            border-left: 4px solid #fbbf24; border-radius: 0 12px 12px 0;
+            margin-bottom: 20px; animation: slideIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .pesan-item h4 { margin: 0 0 8px 0; color: #fbbf24; font-size: 1.2rem; }
+        .pesan-item p { margin: 0; font-size: 1rem; color: #cbd5e1; font-weight: 300; }
+
+        /* === KEYFRAMES ANIMASI === */
+        @keyframes floating { 0% { transform: translateY(0px); } 50% { transform: translateY(-15px); } 100% { transform: translateY(0px); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes zoomIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: translateX(0); } }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="#beranda">Beranda</a>
+        <a href="#profil">Teman</a>
+        <a href="#galeri">Galeri</a>
+        <a href="#pesan">Pesan</a>
+    </nav>
+
+    <header id="beranda">
+        <h1>Misro <span>Manis</span></h1>
+        <p>"Manusia IPS Loro Mantap Abis!."</p>
+    </header>
+
+    <section id="profil" class="container">
+        <h2 class="section-title reveal">Teman <span>Kita</span></h2>
+        <div class="grid-teman">
+            <div class="card reveal">
+                <img src="rashad.JPG" alt="rashad">
+                <h3>Rashad Nabil K.S</h3>
+                <div class="role">Ketua Kelas</div>
+                <p>"Hidup Hitler!"</p>
+            </div>
+            <div class="card reveal">
+                <img src="kania.JPG" alt="Kania">
+                <h3>Kania Syachra F</h3>
+                <div class="role">Bendahara</div>
+                <p>"Tukang nagih uang kas bareng KERING."</p>
+            </div>
+            <div class="card reveal">
+                <img src="aldris.jpeg" alt="lord">
+                <h3>Dajjal</h3>
+                <div class="role">Gatau Siapa</div>
+                <p>"Saya Siapa?"</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="galeri" class="container">
+        <h2 class="section-title reveal">Album <span>Kenangan</span></h2>
+        <div class="grid-galeri">
+            
+            <div class="galeri-item reveal">
+                <img src="foto-kelas.jpeg" alt="Fotbar" class="foto-galeri">
+                <div class="galeri-overlay"><p>Foto Kelas 🎓</p></div>
+            </div>
+            <div class="galeri-item reveal">
+                <img src="foto-atas.JPG" alt="Pensi" class="foto-galeri">
+                <div class="galeri-overlay"><p>Foto Bareng Hitler dan Antek-antek NAZI</p></div>
+            </div>
+            <div class="galeri-item reveal">
+                <img src="foto-atas (3).JPG" alt="Study Tour" class="foto-galeri">
+                <div class="galeri-overlay"><p>Bukber sama Karyawan BUMN 🚌</p></div>
+            </div>
+            <div class="galeri-item reveal">
+                <img src="ciwi-anomali.JPG" alt="Kelas" class="foto-galeri">
+                <div class="galeri-overlay"><p>Ciwi bersama Anomali</p></div>
+            </div>
+            <div class="galeri-item reveal">
+                <img src="kerkom.jpeg" alt="Kelompok" class="foto-galeri">
+                <div class="galeri-overlay"><p>Kerja Kelompok </p></div>
+            </div>
+            <div class="galeri-item reveal">
+                <img src="dijemur.jpeg" alt="Praktek" class="foto-galeri">
+                <div class="galeri-overlay"><p>Dijemur Pak Ridwan</p></div>
+            </div>
+            <div class="galeri-item reveal">
+                <img src="ambhika.jpeg" alt="Olahraga" class="foto-galeri">
+                <div class="galeri-overlay"><p>Si Abang ngantuk</p></div>
+            </div>
+            <div class="galeri-item reveal">
+                <img src="pramuka.jpeg" alt="Kantin" class="foto-galeri">
+                <div class="galeri-overlay"><p>Kalo ini sih saya lupa yak, abis ngapain</p></div>
+            </div>
+
+        </div>
+    </section>
+
+    <div id="myModal" class="modal">
+        <span class="close">&times;</span>
+        <img class="modal-content" id="img01">
+    </div>
+
+    <section id="pesan" class="container">
+        <h2 class="section-title reveal">Tinggalkan <span>Jejakmu</span></h2>
+        
+        <div class="buku-tamu-container reveal">
+            <form id="formPesan">
+                <div class="form-group">
+                    <input type="text" id="namaPengirim" placeholder="Nama / Inisial Kamu..." required>
+                </div>
+                <div class="form-group">
+                    <textarea id="isiPesan" rows="4" placeholder="Tulis satu memori terlucu atau pesan buat teman-teman..." required></textarea>
+                </div>
+                <button type="submit">Kirim Pesan Kenangan ✨</button>
+            </form>
+
+            <div id="daftarPesan">
+                <div class="pesan-item">
+                    <h4>Frau Ummu</h4>
+                    <p>Ambhika mana ambhika? duduk didepan saya!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // --- FITUR 1: SCROLL REVEAL ANIMATION (BARU!) ---
+        // Membuat elemen muncul perlahan saat pengguna melakukan scroll ke bawah
+        function revealElements() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 100; // Seberapa cepat elemen muncul sebelum tersentuh batas bawah layar
+
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", revealElements);
+        revealElements(); // Panggil sekali saat web pertama kali dimuat
+
+        // --- FITUR 2: GALERI INTERAKTIF LIGHTBOX ---
+        const modal = document.getElementById("myModal");
+        const modalImg = document.getElementById("img01");
+        // Kita ambil image di dalam galeri-item
+        const images = document.querySelectorAll(".galeri-item img");
+        const span = document.getElementsByClassName("close")[0];
+
+        images.forEach(img => {
+            img.onclick = function(){
+                modal.style.display = "block";
+                modalImg.src = this.src;
+            }
+        });
+
+        span.onclick = function() { modal.style.display = "none"; }
+        window.onclick = function(event) {
+            if (event.target == modal) { modal.style.display = "none"; }
+        }
+
+        // --- FITUR 3: BUKU TAMU INTERAKTIF ---
+        const formPesan = document.getElementById('formPesan');
+        const daftarPesan = document.getElementById('daftarPesan');
+
+        formPesan.addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            const nama = document.getElementById('namaPengirim').value;
+            const pesan = document.getElementById('isiPesan').value;
+
+            const pesanBaru = document.createElement('div');
+            pesanBaru.classList.add('pesan-item');
+            
+            pesanBaru.innerHTML = `
+                <h4>${nama}</h4>
+                <p>${pesan}</p>
+            `;
+
+            daftarPesan.prepend(pesanBaru);
+
+            document.getElementById('namaPengirim').value = '';
+            document.getElementById('isiPesan').value = '';
+        });
+    </script>
+</body>
+</html>
